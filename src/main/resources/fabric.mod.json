@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "fpshud",
+  "version": "1.0.0",
+  "name": "Gigachad FPS HUD",
+  "description": "Displays a fake, boosted FPS counter in the top-left corner for fun.",
+  "authors": [
+    "Zondy, Joseph Stalin"
+  ],
+  "contact": {
+    "email": "zondy_uwu@proton.me"
+  },
+  "license": "MIT",
+  "icon": "assets/fpshud/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.fpshud.FpsHudClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}
