@@ -16,4 +16,3 @@
 ## License
 
 This project is licensed under the **MIT** License
-ж и р о в ы е с к л а д к и
