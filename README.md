@@ -13,10 +13,6 @@
 - **Minimalist Design:** Clean dark overlay in the top-left corner that automatically hides when you press `F1`.
 - **Client-Side Only:** Works on any multiplayer server without needing to be installed on the server.
 
-## 🚀 Want REAL FPS?
-
-If you want a genuine performance boost instead of just fake numbers, check out my hyper-optimized Fabric modpack **[Vulkan++](https://modrinth.com/modpack/vulkan2plus)** on Modrinth! Powered by VulkanMod, it turns **84 FPS** on integrated graphics into **400+ real FPS** (and **600+ real FPS** on an RTX 2050).
-
 ## License
 
 This project is licensed under the **MIT** License
