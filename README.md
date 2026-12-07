@@ -27,5 +27,3 @@ Allowed values range from `0.1` to `100.0`.
 ## License
 
 MIT
-MI
-MIT
