@@ -1,86 +1,89 @@
-package com.example.fpshud;
+package io.github.netrinn.fpshud;
 
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 
 public class FpsHudClient implements ClientModInitializer {
-
     private static final int MARGIN = 6;
-    private static final int PAD_X = 4;
-    private static final int PAD_Y = 3;
-
+    private static final int PADDING_X = 4;
+    private static final int PADDING_Y = 3;
     private static final int BG_COLOR = 0x80000000;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final long UPDATE_INTERVAL_MS = 500L;
 
-    // Интервал обновления текста в наносекундах (500_000_000L = 0.5 секунды, 1_000_000_000L = 1 секунда)
-    private static final long UPDATE_INTERVAL_NS = 500_000_000L;
+    private double minMultiplier = 2.0;
+    private double maxMultiplier = 3.0;
 
-    private static final int SAMPLE_SIZE = 64;
-    private final long[] frameDeltas = new long[SAMPLE_SIZE];
-    private int index = 0;
-    private int filled = 0;
-    private long lastNs = 0L;
-
-    private long lastUpdateNs = 0L;
-    private int cachedFps = 0;
+    private long lastUpdateMs = 0L;
+    private int displayedFps = 0;
 
     @Override
     public void onInitializeClient() {
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> render(drawContext));
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> renderHud(drawContext));
+        registerCommands();
     }
 
-    private void render(DrawContext drawContext) {
+    private void registerCommands() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+            dispatcher.register(ClientCommandManager.literal("gfhud")
+                .then(ClientCommandManager.argument("min", DoubleArgumentType.doubleArg(0.1, 100.0))
+                    .then(ClientCommandManager.argument("max", DoubleArgumentType.doubleArg(0.1, 100.0))
+                        .executes(context -> {
+                            double min = DoubleArgumentType.getDouble(context, "min");
+                            double max = DoubleArgumentType.getDouble(context, "max");
+
+                            if (min > max) {
+                                context.getSource().sendError(Text.literal("Min multiplier cannot be greater than max."));
+                                return 0;
+                            }
+
+                            minMultiplier = min;
+                            maxMultiplier = max;
+                            lastUpdateMs = 0L;
+
+                            context.getSource().sendFeedback(
+                                Text.literal(String.format("FPS multiplier set to %.2fx - %.2fx", min, max))
+                            );
+                            return 1;
+                        })
+                    )
+                )
+            )
+        );
+    }
+
+    private void renderHud(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.options.hudHidden) return;
-
-        TextRenderer textRenderer = client.textRenderer;
-        if (textRenderer == null) return;
-
-        long now = System.nanoTime();
-        if (lastNs != 0L) {
-            long delta = now - lastNs;
-            if (delta > 100_000L && delta < 500_000_000L) {
-                frameDeltas[index] = delta;
-                index = (index + 1) & (SAMPLE_SIZE - 1);
-                if (filled < SAMPLE_SIZE) filled++;
-            }
-        }
-        lastNs = now;
-
-        // Обновляем цифру только раз в заданный интервал
-        if (now - lastUpdateNs >= UPDATE_INTERVAL_NS) {
-            cachedFps = computeMetrics();
-            lastUpdateNs = now;
+        if (client.options.hudHidden || client.textRenderer == null) {
+            return;
         }
 
-        if (cachedFps <= 0) return;
+        long now = System.currentTimeMillis();
+        if (now - lastUpdateMs >= UPDATE_INTERVAL_MS) {
+            double multiplier = (minMultiplier == maxMultiplier)
+                ? minMultiplier
+                : ThreadLocalRandom.current().nextDouble(minMultiplier, maxMultiplier);
 
-        String text = "FPS: " + cachedFps;
-        int textW = textRenderer.getWidth(text);
-        int textH = textRenderer.fontHeight;
-
-        drawContext.fill(MARGIN, MARGIN, MARGIN + textW + PAD_X * 2, MARGIN + textH + PAD_Y * 2, BG_COLOR);
-        drawContext.drawText(textRenderer, text, MARGIN + PAD_X, MARGIN + PAD_Y, TEXT_COLOR, true);
-    }
-
-    private int computeMetrics() {
-        if (filled == 0) return 0;
-        long total = 0L;
-        for (int i = 0; i < filled; i++) {
-            long d = frameDeltas[i];
-            int slot = i & 3;
-            if (slot == 0) {
-                total += (d >> 2);
-            } else if ((slot & 1) == 1) {
-                total += (d >> 1);
-            } else {
-                total += d;
-            }
+            displayedFps = (int) Math.round(client.getCurrentFps() * multiplier);
+            lastUpdateMs = now;
         }
-        long avgNs = total / filled;
-        return avgNs > 0L ? (int) (1_000_000_000L / avgNs) : 0;
+
+        if (displayedFps <= 0) {
+            return;
+        }
+
+        String label = "FPS: " + displayedFps;
+        int width = client.textRenderer.getWidth(label);
+        int height = client.textRenderer.fontHeight;
+
+        context.fill(MARGIN, MARGIN, MARGIN + width + PADDING_X * 2, MARGIN + height + PADDING_Y * 2, BG_COLOR);
+        context.drawText(client.textRenderer, label, MARGIN + PADDING_X, MARGIN + PADDING_Y, TEXT_COLOR, true);
     }
 }
