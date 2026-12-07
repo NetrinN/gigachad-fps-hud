@@ -1,10 +1,10 @@
 # Gigachad FPS HUD
 
-> **⚠️ DISCLAIMER:** This is a **joke / meme mod**. It does **not** actually improve your game's performance or increase your real framerate — it only multiplies the numbers displayed on your screen for fun, memes, and video recording.
+> **⚠️ DISCLAIMER:** This is a **joke/meme mod**. It does **not** actually improve your game's performance or increase your real framerate - it only multiplies the numbers displayed on your screen for fun, memes, and video recording.
 
 ## Overview
 
-**Gigachad FPS HUD** is a lightweight, client-side Fabric mod for Minecraft **1.21.1** that adds a clean, translucent FPS counter to the top-left corner of your screen. It artificially boosts your displayed framerate by **~1.7x–2x**, making even modest hardware look like a supercomputer.
+**Gigachad FPS HUD** is a lightweight, client-side Fabric mod for Minecraft **1.21.1** that adds a clean, translucent FPS counter to the top-left corner of your screen. It artificially boosts your displayed framerate by **~1.7x-2x**, making even modest hardware look like a supercomputer.
 
 ## Features
 
