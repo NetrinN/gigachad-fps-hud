@@ -1,18 +1,31 @@
 # Gigachad FPS HUD
 
-> **⚠️ DISCLAIMER:** This is a **joke/meme mod**. It does **not** actually improve your game's performance or increase your real framerate - it only multiplies the numbers displayed on your screen for fun, memes, and video recording.
+A simple client-side Fabric mod for Minecraft 1.21.1 that adds an FPS counter to the top-left corner of your screen with a configurable multiplier.
 
-## Overview
+Note: This mod does not boost your actual game performance. It just multiplies the displayed FPS number for memes, screenshots, or videos.
 
-**Gigachad FPS HUD** is a lightweight, client-side Fabric mod for Minecraft **1.21.1** that adds a clean, translucent FPS counter to the top-left corner of your screen. It artificially boosts your displayed framerate by **~1.7x-2x**, making even modest hardware look like a supercomputer.
+## Usage
 
-## Features
+By default, the counter multiplies your real FPS by a random value between 2.0x and 3.0x every 0.5 seconds. The HUD automatically hides when you press F1.
 
-- **Artificially Boosted Counter:** Multiplies your real FPS so you can easily hit 1000+ FPS on screenshots.
-- **Smooth & Readable:** Updates the counter every 0.5 seconds so the numbers don't flicker uncontrollably.
-- **Minimalist Design:** Clean dark overlay in the top-left corner that automatically hides when you press `F1`.
-- **Client-Side Only:** Works on any multiplayer server without needing to be installed on the server.
+You can change the multiplier range in-game using the client command:
+
+`/gfhud <min> <max>`
+
+Examples:
+- `/gfhud 3 4` — sets the multiplier between 3x and 4x
+- `/gfhud 10 10` — locks the multiplier to exactly 10x
+- `/gfhud 0.5 1` — lowers the displayed FPS if you want to fake lag
+
+Allowed values range from `0.1` to `100.0`.
+
+## Installation
+
+1. Install Fabric Loader and Fabric API for Minecraft 1.21.1.
+2. Drop the mod `.jar` file into your `.minecraft/mods` folder.
 
 ## License
 
-This project is licensed under the **MIT** License
+MIT
+MI
+MIT
